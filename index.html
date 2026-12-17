@@ -1,786 +1,360 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Наши денежки — Умный бюджет</title>
-    <style>
-        :root {
-            --bg: #f4f6fb;
-            --card: #ffffff;
-            --primary: #6366f1;
-            --primary-light: #eef2ff;
-            --success: #10b981;
-            --success-light: #ecfdf5;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --text: #1e293b;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --radius: 16px;
-            --shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        }
-
-        body {
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-            padding-bottom: 60px;
-        }
-
-        .container {
-            max-width: 1050px;
-            margin: 0 auto;
-            padding: 20px 16px;
-        }
-
-        /* Header */
-        header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .logo h1 {
-            font-size: 24px;
-            font-weight: 800;
-            color: var(--text);
-        }
-
-        .logo p {
-            font-size: 14px;
-            color: var(--muted);
-        }
-
-        .header-actions {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-
-        button {
-            cursor: pointer;
-            border: none;
-            border-radius: 10px;
-            font-weight: 600;
-            font-size: 13px;
-            padding: 8px 14px;
-            transition: 0.2s;
-        }
-
-        .btn-outline {
-            background: var(--card);
-            border: 1px solid var(--border);
-            color: var(--text);
-        }
-
-        .btn-outline:hover {
-            background: #f8fafc;
-        }
-
-        .btn-primary {
-            background: var(--primary);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            opacity: 0.9;
-        }
-
-        .btn-sm {
-            padding: 5px 10px;
-            font-size: 12px;
-        }
-
-        /* Month Tabs */
-        .tabs {
-            display: flex;
-            gap: 8px;
-            margin-bottom: 20px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-        }
-
-        .tab {
-            background: var(--card);
-            border: 1px solid var(--border);
-            padding: 10px 18px;
-            border-radius: 12px;
-            font-weight: 600;
-            color: var(--muted);
-            white-space: nowrap;
-        }
-
-        .tab.active {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-
-        /* Cards & Grid */
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .card {
-            background: var(--card);
-            border-radius: var(--radius);
-            padding: 20px;
-            box-shadow: var(--shadow);
-            border: 1px solid var(--border);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .card-title {
-            font-size: 17px;
-            font-weight: 700;
-        }
-
-        .badge {
-            font-size: 12px;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-weight: 600;
-            background: var(--primary-light);
-            color: var(--primary);
-        }
-
-        /* Split Progress */
-        .split-card {
-            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
-            color: white;
-            margin-bottom: 20px;
-        }
-
-        .split-card .card-title, .split-card p {
-            color: white;
-        }
-
-        .progress-bg {
-            background: rgba(255, 255, 255, 0.25);
-            height: 14px;
-            border-radius: 10px;
-            overflow: hidden;
-            margin: 12px 0;
-        }
-
-        .progress-fill {
-            background: #34d399;
-            height: 100%;
-            border-radius: 10px;
-            transition: width 0.4s ease;
-        }
-
-        .split-controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            margin-top: 12px;
-        }
-
-        .btn-white {
-            background: white;
-            color: var(--primary);
-        }
-
-        /* Income Table */
-        .income-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 12px;
-        }
-
-        .input-group label {
-            display: block;
-            font-size: 12px;
-            color: var(--muted);
-            margin-bottom: 4px;
-        }
-
-        input[type="number"], input[type="text"] {
-            width: 100%;
-            padding: 8px 10px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text);
-        }
-
-        input:focus {
-            outline: none;
-            border-color: var(--primary);
-        }
-
-        /* Expense Lists */
-        .expense-row {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            margin-bottom: 8px;
-        }
-
-        .expense-row input[type="text"] {
-            flex: 2;
-            font-weight: 500;
-        }
-
-        .expense-row input[type="number"] {
-            flex: 1;
-            text-align: right;
-        }
-
-        .btn-del {
-            background: #fee2e2;
-            color: var(--danger);
-            padding: 8px 10px;
-            border-radius: 8px;
-        }
-
-        .summary-box {
-            margin-top: 16px;
-            padding-top: 14px;
-            border-top: 1px dashed var(--border);
-        }
-
-        .summary-line {
-            display: flex;
-            justify-content: space-between;
-            margin-bottom: 6px;
-            font-size: 14px;
-        }
-
-        .summary-line.total {
-            font-size: 16px;
-            font-weight: 800;
-            color: var(--success);
-            margin-top: 8px;
-        }
-
-        .personal-split {
-            background: var(--success-light);
-            padding: 12px;
-            border-radius: 12px;
-            margin-top: 10px;
-            display: flex;
-            justify-content: space-between;
-            font-size: 14px;
-            font-weight: 700;
-            color: #065f46;
-        }
-
-        /* Goals */
-        .goals-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            margin-bottom: 20px;
-        }
-
-        .goal-item {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 16px;
-            box-shadow: var(--shadow);
-        }
-
-        .goal-tag {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            padding: 3px 8px;
-            border-radius: 6px;
-            display: inline-block;
-            margin-bottom: 8px;
-        }
-
-        .tag-personal { background: #fce7f3; color: #be185d; }
-        .tag-shared { background: #e0e7ff; color: #4338ca; }
-
-        .goal-progress-bg {
-            background: var(--border);
-            height: 8px;
-            border-radius: 6px;
-            overflow: hidden;
-            margin: 10px 0;
-        }
-
-        .goal-progress-fill {
-            background: var(--primary);
-            height: 100%;
-            transition: 0.3s;
-        }
-
-        .goal-actions {
-            display: flex;
-            gap: 6px;
-            margin-top: 10px;
-        }
-
-        /* Financial Literacy Tips */
-        .tip-card {
-            background: #fffbeb;
-            border: 1px solid #fde68a;
-            border-radius: var(--radius);
-            padding: 18px;
-        }
-
-        .tip-title {
-            font-weight: 700;
-            color: #92400e;
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        .tip-text {
-            font-size: 14px;
-            color: #78350f;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Наши денежки — Умный бюджет</title>
+<style>
+  :root { --bg: #f4f6fb; --card: #ffffff; --primary: #6366f1; --primary-light: #eef2ff; --success: #10b981; --success-light: #ecfdf5; --danger: #ef4444; --text: #1e293b; --muted: #64748b; --border: #e2e8f0; --radius: 16px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 50px; }
+  .container { max-width: 1000px; margin: 0 auto; padding: 20px 16px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .logo h1 { font-size: 22px; font-weight: 800; }
+  .logo p { font-size: 13px; color: var(--muted); }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button { cursor: pointer; border: none; border-radius: 10px; font-weight: 600; font-size: 13px; padding: 8px 14px; transition: 0.2s; }
+  .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+  .btn-outline:hover { background: #f8fafc; }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 18px; overflow-x: auto; padding-bottom: 4px; }
+  .tab { background: var(--card); border: 1px solid var(--border); padding: 9px 16px; border-radius: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+  @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border-radius: var(--radius); padding: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.04); border: 1px solid var(--border); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+  .card-title { font-size: 16px; font-weight: 700; }
+  .badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; font-weight: 700; background: var(--primary-light); color: var(--primary); white-space: nowrap; }
+  .split-card { background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%); color: #fff; margin-bottom: 20px; }
+  .progress-bg { background: rgba(255,255,255,0.25); height: 12px; border-radius: 10px; overflow: hidden; margin: 12px 0; }
+  .progress-fill { background: #34d399; height: 100%; border-radius: 10px; transition: width 0.3s; }
+  .split-controls { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .btn-white { background: #fff; color: var(--primary); }
+  .income-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+  .input-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  input[type="number"], input[type="text"] { width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text); }
+  input:focus { outline: none; border-color: var(--primary); }
+  .expense-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .expense-row input[type="text"] { flex: 2; font-weight: 500; }
+  .expense-row input[type="number"] { flex: 1; text-align: right; }
+  .btn-del { background: #fee2e2; color: var(--danger); padding: 8px 10px; border-radius: 8px; }
+  .summary-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
+  .summary-line { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
+  .summary-line.total { font-size: 16px; font-weight: 800; color: var(--success); margin-top: 6px; }
+  .personal-split { background: var(--success-light); padding: 10px 12px; border-radius: 12px; margin-top: 10px; display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; color: #065f46; }
+  .goals-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .goal-item { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+  .goal-tag { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block; margin-bottom: 8px; }
+  .tag-personal { background: #fce7f3; color: #be185d; }
+  .tag-shared { background: #e0e7ff; color: #4338ca; }
+  .goal-progress-bg { background: var(--border); height: 8px; border-radius: 6px; overflow: hidden; margin: 10px 0; }
+  .goal-progress-fill { background: var(--primary); height: 100%; transition: 0.3s; }
+  .goal-actions { display: flex; gap: 6px; margin-top: 10px; }
+  .tip-card { background: #fffbeb; border: 1px solid #fde68a; border-radius: var(--radius); padding: 16px; }
+  .tip-title { font-weight: 700; color: #92400e; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+  .tip-text { font-size: 14px; color: #78350f; }
+</style>
 </head>
 <body>
-
 <div class="container">
-    <header>
-        <div class="logo">
-            <h1>💸 Наши денежки</h1>
-            <p>Семейный бюджет Танюськи и Софьи • Без лишнего стресса</p>
-        </div>
-        <div class="header-actions">
-            <button class="btn-outline" onclick="exportData()">💾 Скачать копию</button>
-            <button class="btn-outline" onclick="document.getElementById('importFile').click()">📂 Загрузить</button>
-            <input type="file" id="importFile" style="display:none" onchange="importData(event)">
-            <button class="btn-outline" onclick="resetDemo()" title="Вернуть исходные данные">🔄 Сброс</button>
-        </div>
-    </header>
+  <header>
+    <div class="logo">
+      <h1>💸 Наши денежки</h1>
+      <p>Семейный бюджет Танюськи и Софьи • Без лишнего стресса</p>
+    </div>
+    <div class="header-actions">
+      <button class="btn-outline" onclick="exportData()">💾 Скачать копию</button>
+      <button class="btn-outline" onclick="document.getElementById('importFile').click()">📂 Загрузить</button>
+      <input type="file" id="importFile" style="display:none" onchange="importData(event)">
+      <button class="btn-outline" onclick="resetDemo()">🔄 Сброс</button>
+    </div>
+  </header>
 
-    <!-- Копилка Наш Сплит -->
-    <div class="card split-card">
-        <div class="card-header">
-            <div>
-                <div class="card-title">🏦 Копилка «Наш сплит» (Неприкосновенный запас)</div>
-                <p style="font-size: 13px; opacity: 0.9;">Цель: накопить 100 000 ₽ и больше не трогать</p>
-            </div>
-            <div style="text-align: right;">
-                            <div style="text-align: right;">
-                <div id="splitCurrentText" style="font-size: 22px; font-weight: 800;">70 000 ₽</div>
-                <div style="font-size: 12px; opacity: 0.85;">из 100 000 ₽</div>
-            </div>
-        </div>
-        <div class="progress-bg">
-            <div class="progress-fill" id="splitBar" style="width: 70%;"></div>
-        </div>
-        <div class="split-controls">
-            <div id="splitLeftText" style="font-size: 13px; font-weight: 600;">Осталось до цели: 30 000 ₽</div>
-            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-                <button class="btn-white btn-sm" onclick="addSplit(5000)">+ 5 000 ₽ (ЗП)</button>
-                <button class="btn-white btn-sm" onclick="addSplit(10000)">+ 10 000 ₽ (Аванс)</button>
-                <button class="btn-white btn-sm" onclick="editSplit()">✏️ Изменить</button>
-            </div>
-        </div>
+  <div class="card split-card">
+    <div class="card-header">
+      <div>
+        <div class="card-title">🏦 Копилка «Наш сплит» (Неприкосновенный запас)</div>
+        <p style="font-size: 13px; opacity: 0.9;">Цель: накопить 100 000 ₽ и больше не трогать</p>
+      </div>
+      <div style="text-align: right;">
+        <div id="splitCurrentText" style="font-size: 22px; font-weight: 800;">70 000 ₽</div>
+        <div style="font-size: 12px; opacity: 0.85;">из 100 000 ₽</div>
+      </div>
+    </div>
+    <div class="progress-bg"><div class="progress-fill" id="splitBar" style="width: 70%;"></div></div>
+    <div class="split-controls">
+      <div id="splitLeftText" style="font-size: 13px; font-weight: 600;">Осталось до цели: 30 000 ₽</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button class="btn-white btn-sm" onclick="addSplit(5000)">+ 5 000 ₽ (ЗП)</button>
+        <button class="btn-white btn-sm" onclick="addSplit(10000)">+ 10 000 ₽ (Аванс)</button>
+        <button class="btn-white btn-sm" onclick="editSplit()">✏️ Изменить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs" id="monthTabs"></div>
+
+  <div class="card" style="margin-bottom: 20px;">
+    <div class="card-header">
+      <div class="card-title">💰 Поступления за месяц</div>
+      <div class="badge" id="totalMonthIncome">Всего: 157 400 ₽</div>
+    </div>
+    <div class="income-grid">
+      <div class="input-group"><label>Софья • ЗП (10-е)</label><input type="number" id="inc_sofia_zp" oninput="updateIncome('sofia_zp', this.value)"></div>
+      <div class="input-group"><label>Танюська • ЗП (10-е)</label><input type="number" id="inc_tanya_zp" oninput="updateIncome('tanya_zp', this.value)"></div>
+      <div class="input-group"><label>Пассивка (в ЗП)</label><input type="number" id="inc_passive" oninput="updateIncome('passive', this.value)"></div>
+      <div class="input-group"><label>Софья • Аванс (25-е)</label><input type="number" id="inc_sofia_av" oninput="updateIncome('sofia_av', this.value)"></div>
+      <div class="input-group"><label>Танюська • Аванс (25-е)</label><input type="number" id="inc_tanya_av" oninput="updateIncome('tanya_av', this.value)"></div>
+    </div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📅 Зарплата (10 число)</div>
+        <div class="badge" id="zpIncomeBadge">97 400 ₽</div>
+      </div>
+      <div id="zpExpensesList"></div>
+      <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px;" onclick="addExpense('zp')">+ Добавить расход</button>
+      <div class="summary-box">
+        <div class="summary-line"><span style="color: var(--muted);">Обязательные расходы:</span><strong id="zpTotalExp">0 ₽</strong></div>
+        <div class="summary-line total"><span>Свободный остаток:</span><span id="zpRemain">0 ₽</span></div>
+        <div class="personal-split"><span>👩 Танюське: <span id="zpTanya">0 ₽</span></span><span>👱‍♀️ Софье: <span id="zpSofia">0 ₽</span></span></div>
+      </div>
     </div>
 
-    <!-- Вкладки месяцев -->
-    <div class="tabs" id="monthTabs"></div>
-
-    <!-- Блок доходов -->
-    <div class="card" style="margin-bottom: 20px;">
-        <div class="card-header">
-            <div class="card-title">💰 Поступления за месяц</div>
-            <div class="badge" id="totalMonthIncome">Всего: 157 400 ₽</div>
-        </div>
-        <div class="income-grid">
-            <div class="input-group">
-                <label>Софья • ЗП (10-е)</label>
-                <input type="number" id="inc_sofia_zp" oninput="updateIncome('sofia_zp', this.value)">
-            </div>
-            <div class="input-group">
-                <label>Танюська • ЗП (10-е)</label>
-                <input type="number" id="inc_tanya_zp" oninput="updateIncome('tanya_zp', this.value)">
-            </div>
-            <div class="input-group">
-                <label>Пассивка (в ЗП)</label>
-                <input type="number" id="inc_passive" oninput="updateIncome('passive', this.value)">
-            </div>
-            <div class="input-group">
-                <label>Софья • Аванс (25-е)</label>
-                <input type="number" id="inc_sofia_av" oninput="updateIncome('sofia_av', this.value)">
-            </div>
-            <div class="input-group">
-                <label>Танюська • Аванс (25-е)</label>
-                <input type="number" id="inc_tanya_av" oninput="updateIncome('tanya_av', this.value)">
-            </div>
-        </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📅 Аванс (25 число)</div>
+        <div class="badge" id="avIncomeBadge">60 000 ₽</div>
+      </div>
+      <div id="avExpensesList"></div>
+      <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px;" onclick="addExpense('av')">+ Добавить расход</button>
+      <div class="summary-box">
+        <div class="summary-line"><span style="color: var(--muted);">Обязательные расходы:</span><strong id="avTotalExp">0 ₽</strong></div>
+        <div class="summary-line total"><span>Свободный остаток:</span><span id="avRemain">0 ₽</span></div>
+        <div class="personal-split"><span>👩 Танюське: <span id="avTanya">0 ₽</span></span><span>👱‍♀️ Софье: <span id="avSofia">0 ₽</span></span></div>
+      </div>
     </div>
+  </div>
 
-    <!-- Зарплата и Аванс -->
-    <div class="grid-2">
-        <!-- Зарплата -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">📅 Зарплата (10 число)</div>
-                <div class="badge" id="zpIncomeBadge">97 400 ₽</div>
-            </div>
-            <div id="zpExpensesList"></div>
-            <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px;" onclick="addExpense('zp')">+ Добавить расход</button>
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+    <h2 style="font-size: 18px; font-weight: 800;">🎯 Наши финансовые цели</h2>
+    <button class="btn-primary btn-sm" onclick="addGoal()">+ Новая цель</button>
+  </div>
+  <div class="goals-grid" id="goalsGrid"></div>
 
-            <div class="summary-box">
-                <div class="summary-line">
-                    <span style="color: var(--muted);">Обязательные расходы:</span>
-                    <strong id="zpTotalExp">0 ₽</strong>
-                </div>
-                <div class="summary-line total">
-                    <span>Свободный остаток:</span>
-                    <span id="zpRemain">0 ₽</span>
-                </div>
-                <div class="personal-split">
-                    <span>👩 Танюське: <span id="zpTanya">0 ₽</span></span>
-                    <span>👱‍♀️ Софье: <span id="zpSofia">0 ₽</span></span>
-                </div>
-            </div>
-        </div>
-
-        <!-- Аванс -->
-        <div class="card">
-            <div class="card-header">
-                <div class="card-title">📅 Аванс (25 число)</div>
-                <div class="badge" id="avIncomeBadge">60 000 ₽</div>
-            </div>
-            <div id="avExpensesList"></div>
-            <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px;" onclick="addExpense('av')">+ Добавить расход</button>
-
-            <div class="summary-box">
-                <div class="summary-line">
-                    <span style="color: var(--muted);">Обязательные расходы:</span>
-                    <strong id="avTotalExp">0 ₽</strong>
-                </div>
-                <div class="summary-line total">
-                    <span>Свободный остаток:</span>
-                    <span id="avRemain">0 ₽</span>
-                </div>
-                <div class="personal-split">
-                    <span>👩 Танюське: <span id="avTanya">0 ₽</span></span>
-                    <span>👱‍♀️ Софье: <span id="avSofia">0 ₽</span></span>
-                </div>
-            </div>
-        </div>
+  <div class="tip-card">
+    <div class="tip-title">
+      <span>💡 Совет дня по финансовой грамотности</span>
+      <button class="btn-outline btn-sm" style="margin-left: auto; background: #fef3c7; border-color: #fcd34d;" onclick="nextTip()">Другой совет →</button>
     </div>
-
-    <!-- Финансовые цели -->
-    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-        <h2 style="font-size: 18px; font-weight: 800;">🎯 Наши финансовые цели</h2>
-        <button class="btn-primary btn-sm" onclick="addGoal()">+ Новая цель</button>
-    </div>
-    <div class="goals-grid" id="goalsGrid"></div>
-
-    <!-- Финансовая грамотность -->
-    <div class="tip-card">
-        <div class="tip-title">
-            <span>💡 Совет дня по финансовой грамотности</span>
-            <button class="btn-outline btn-sm" style="margin-left: auto; background: #fef3c7; border-color: #fcd34d;" onclick="nextTip()">Другой совет →</button>
-        </div>
-        <div class="tip-text" id="tipText"></div>
-    </div>
+    <div class="tip-text" id="tipText"></div>
+  </div>
 </div>
-
 <script>
-    const defaultData = {
-        currentMonth: 'jan',
-        splitCurrent: 70000,
-        splitTarget: 100000,
-        months: {
-            dec: {
-                name: 'Декабрь',
-                income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
-                zp: [
-                    { name: 'Квартира', amount: 28000 },
-                    { name: 'Электричество', amount: 5500 },
-                    { name: 'Животные', amount: 3000 },
-                    { name: 'Продукты', amount: 14000 },
-                    { name: 'Отэц', amount: 7500 },
-                    { name: 'Вкусняшки', amount: 2000 },
-                    { name: 'Наш сплит', amount: 5000 },
-                    { name: 'Стрижка', amount: 10000 },
-                    { name: 'Покраска', amount: 7000 }
-                ],
-                av: [
-                    { name: 'Животные', amount: 3000 },
-                    { name: 'Продукты', amount: 12000 },
-                    { name: 'Телефон', amount: 350 },
-                    { name: 'Интернет', amount: 550 },
-                    { name: 'Отэц', amount: 7500 },
-                    { name: 'Вкусняшки', amount: 2000 },
-                    { name: 'Наш сплит', amount: 10000 }
-                ]
-            },
-            jan: {
-                name: 'Январь',
-                income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
-                zp: [
-                    { name: 'Квартира', amount: 28000 },
-                    { name: 'Электричество', amount: 5500 },
-                    { name: 'Животные', amount: 3000 },
-                    { name: 'Продукты', amount: 14000 },
-                    { name: 'Наш сплит', amount: 5000 }
-                ],
-                av: [
-                    { name: 'Животные', amount: 3000 },
-                    { name: 'Продукты', amount: 12000 },
-                    { name: 'Телефон', amount: 350 },
-                    { name: 'Интернет', amount: 550 },
-                    { name: 'Наш сплит', amount: 10000 }
-                ]
-            },
-            feb: {
-                name: 'Февраль (План)',
-                income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
-                zp: [
-                    { name: 'Квартира', amount: 28000 },
-                    { name: 'Электричество', amount: 5500 },
-                    { name: 'Животные', amount: 3000 },
-                    { name: 'Продукты', amount: 14000 },
-                    { name: 'Отэц', amount: 4000 },
-                    { name: 'Наш сплит (финал до 100к)', amount: 5000 }
-                ],
-                av: [
-                    { name: 'Животные', amount: 3000 },
-                    { name: 'Продукты', amount: 12000 },
-                    { name: 'Телефон', amount: 350 },
-                    { name: 'Интернет', amount: 550 },
-                    { name: 'Отэц', amount: 4000 }
-                ]
-            }
-        },
-        goals: [
-            { id: 1, title: '🎂 ДР мамы (до 13 янв)', type: 'Личная (Танюська)', current: 0, target: 16200, note: 'Одеяло 6к, торт 5.8к, цветы 3.3к, украшения 1.1к' },
-            { id: 2, title: '🏊‍♀️ Бассейн (1 месяц)', type: 'Личная (Танюська)', current: 0, target: 3800, note: 'Пробный абонемент в январе' },
-            { id: 3, title: '🐈 Ветеринар для кота', type: 'Общая (по 7 000 ₽)', current: 0, target: 14000, note: 'Конец января' },
-            { id: 4, title: '🎁 Подарок Софье', type: 'Личная (Танюська)', current: 0, target: 25000, note: 'Конец февраля' }
-        ]
-    };
+const defaultData = {
+  currentMonth: 'jan',
+  splitCurrent: 70000,
+  splitTarget: 100000,
+  months: {
+    dec: {
+      name: 'Декабрь',
+      income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
+      zp: [
+        { name: 'Квартира', amount: 28000 }, { name: 'Электричество', amount: 5500 },
+        { name: 'Животные', amount: 3000 }, { name: 'Продукты', amount: 14000 },
+        { name: 'Отэц', amount: 7500 }, { name: 'Вкусняшки', amount: 2000 },
+        { name: 'Наш сплит', amount: 5000 }, { name: 'Стрижка', amount: 10000 },
+        { name: 'Покраска', amount: 7000 }
+      ],
+      av: [
+        { name: 'Животные', amount: 3000 }, { name: 'Продукты', amount: 12000 },
+        { name: 'Телефон', amount: 350 }, { name: 'Интернет', amount: 550 },
+        { name: 'Отэц', amount: 7500 }, { name: 'Вкусняшки', amount: 2000 },
+        { name: 'Наш сплит', amount: 10000 }
+      ]
+    },
+    jan: {
+      name: 'Январь',
+      income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
+      zp: [
+        { name: 'Квартира', amount: 28000 }, { name: 'Электричество', amount: 5500 },
+        { name: 'Животные', amount: 3000 }, { name: 'Продукты', amount: 14000 },
+        { name: 'Наш сплит', amount: 5000 }
+      ],
+      av: [
+        { name: 'Животные', amount: 3000 }, { name: 'Продукты', amount: 12000 },
+        { name: 'Телефон', amount: 350 }, { name: 'Интернет', amount: 550 },
+        { name: 'Наш сплит', amount: 10000 }
+      ]
+    },
+    feb: {
+      name: 'Февраль (План)',
+      income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
+      zp: [
+        { name: 'Квартира', amount: 28000 }, { name: 'Электричество', amount: 5500 },
+        { name: 'Животные', amount: 3000 }, { name: 'Продукты', amount: 14000 },
+        { name: 'Отэц', amount: 4000 }, { name: 'Наш сплит (финал)', amount: 5000 }
+      ],
+      av: [
+        { name: 'Животные', amount: 3000 }, { name: 'Продукты', amount: 12000 },
+        { name: 'Телефон', amount: 350 }, { name: 'Интернет', amount: 550 },
+        { name: 'Отэц', amount: 4000 }
+      ]
+    }
+  },
+  goals: [
+    { id: 1, title: '🎂 ДР мамы (до 13 янв)', type: 'Личная (Танюська)', current: 0, target: 16200, note: 'Одеяло 6к, торт 5.8к, цветы 3.3к, украшения 1.1к' },
+    { id: 2, title: '🏊‍♀️ Бассейн (1 месяц)', type: 'Личная (Танюська)', current: 0, target: 3800, note: 'Пробный абонемент в январе' },
+    { id: 3, title: '🐈 Ветеринар для кота', type: 'Общая (по 7 000 ₽)', current: 0, target: 14000, note: 'Конец января' },
+    { id: 4, title: '🎁 Подарок Софье', type: 'Личная (Танюська)', current: 0, target: 25000, note: 'Конец февраля' }
+  ]
+};
 
-    const tips = [
-        "Правило «Сначала заплати себе»: вы уже делаете это идеально! Перевод в «Наш сплит» сразу в день зарплаты и аванса — главный секрет накоплений.",
-        "Правило 50 / 30 / 20: в идеале 50% дохода должно уходить на обязательные нужды (квартира, еда, коммуналка), 30% на желания и 20% в копилку и цели.",
-        "Тест-драйв крупных трат: взять абонемент в бассейн сначала на 1 месяц (3 800 ₽), а не сразу на год (25 000 ₽) — отличный способ защитить бюджет от импульсивных покупок.",
-        "Метод конвертов для целей: когда вы откладываете на подарок или праздник заранее равными частями с 2–3 выплат, покупка не бьет по кошельку.",
-        "Неприкосновенный запас: когда «Наш сплит» достигнет 100 000 ₽, переложите его на накопительный счет с ежедневным начислением процентов — деньги начнут приносить ~1 200–1 500 ₽ пассивного дохода в месяц."
-    ];
-
+const tips = [
+  "Правило «Сначала заплати себе»: перевод в «Наш сплит» сразу в день зарплаты и аванса — главный секрет накоплений.",
+  "Правило 50 / 30 / 20: в идеале 50% дохода уходит на обязательные нужды (квартира, еда, коммуналка), 30% на желания и 20% в копилку и цели.",
+  "Тест-драйв крупных трат: взять абонемент в бассейн сначала на 1 месяц (3 800 ₽), а не сразу на год (25 000 ₽) — отличная защита от импульсивных трат.",
+  "Метод конвертов: когда вы откладываете на подарок заранее частями с 2–3 выплат, покупка не бьет по кошельку.",
+  "Когда «Наш сплит» достигнет 100 000 ₽, переложите его на накопительный счет с ежедневным процентом — он начнет приносить ~1 200–1 500 ₽ в месяц."
+];
 let state = JSON.parse(localStorage.getItem('budgetAppState')) || defaultData;
 let tipIndex = 0;
-function save() {
-localStorage.setItem('budgetAppState', JSON.stringify(state));
-}
-function fmt(num) {
-return Number(num).toLocaleString('ru-RU') + ' ₽';
-}
+
+function save() { localStorage.setItem('budgetAppState', JSON.stringify(state)); }
+function fmt(num) { return Number(num).toLocaleString('ru-RU') + ' ₽'; }
+
 function render() {
-const pct = Math.min(100, Math.round((state.splitCurrent / state.splitTarget) * 100));
-document.getElementById('splitCurrentText').innerText = fmt(state.splitCurrent);
-document.getElementById('splitBar').style.width = pct + '%';
-const left = Math.max(0, state.splitTarget - state.splitCurrent);
-document.getElementById('splitLeftText').innerText = left > 0 ? Осталось до цели: ${fmt(left)} (${pct}%) : '🎉 Цель 100 000 ₽ достигнута!';
-const tabsEl = document.getElementById('monthTabs');
-tabsEl.innerHTML = '';
-Object.keys(state.months).forEach(key => {
-const btn = document.createElement('button');
-btn.className = 'tab' + (state.currentMonth === key ? ' active' : '');
-btn.innerText = state.months[key].name;
-btn.onclick = () => { state.currentMonth = key; save(); render(); };
-tabsEl.appendChild(btn);
-});
-const addMonthBtn = document.createElement('button');
-addMonthBtn.className = 'tab';
-addMonthBtn.innerText = '+ Месяц';
-addMonthBtn.onclick = addNewMonth;
-tabsEl.appendChild(addMonthBtn);
-const m = state.months[state.currentMonth];
-document.getElementById('inc_sofia_zp').value = m.income.sofia_zp;
-document.getElementById('inc_tanya_zp').value = m.income.tanya_zp;
-document.getElementById('inc_passive').value = m.income.passive;
-document.getElementById('inc_sofia_av').value = m.income.sofia_av;
-document.getElementById('inc_tanya_av').value = m.income.tanya_av;
-const zpInc = Number(m.income.sofia_zp) + Number(m.income.tanya_zp) + Number(m.income.passive);
-const avInc = Number(m.income.sofia_av) + Number(m.income.tanya_av);
-document.getElementById('totalMonthIncome').innerText = 'Всего за месяц: ' + fmt(zpInc + avInc);
-document.getElementById('zpIncomeBadge').innerText = fmt(zpInc);
-document.getElementById('avIncomeBadge').innerText = fmt(avInc);
-renderExpenseBlock('zp', zpInc);
-renderExpenseBlock('av', avInc);
-const goalsEl = document.getElementById('goalsGrid');
-goalsEl.innerHTML = '';
-state.goals.forEach((g, idx) => {
-const gPct = Math.min(100, Math.round((g.current / g.target) * 100));
-const isShared = g.type.includes('Общая');
-goalsEl.innerHTML += <div class="goal-item"> <span class="goal-tag ${isShared ? 'tag-shared' : 'tag-personal'}">${g.type}</span> <div style="font-weight: 700; font-size: 15px;">${g.title}</div> <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">${g.note || ''}</div> <div class="goal-progress-bg"> <div class="goal-progress-fill" style="width: ${gPct}%; background: ${gPct >= 100 ? 'var(--success)' : 'var(--primary)'}"></div> </div> <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;"> <span>${fmt(g.current)}</span> <span style="color:var(--muted)">из ${fmt(g.target)}</span> </div> <div class="goal-actions"> <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 1000)">+1 000</button> <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 5000)">+5 000</button> <button class="btn-outline btn-sm" onclick="editGoalAmount(${idx})">✏️</button> <button class="btn-del btn-sm" onclick="deleteGoal(${idx})" style="margin-left:auto;">✕</button> </div> </div>;
-});
-document.getElementById('tipText').innerText = tips[tipIndex];
+  const pct = Math.min(100, Math.round((state.splitCurrent / state.splitTarget) * 100));
+  document.getElementById('splitCurrentText').innerText = fmt(state.splitCurrent);
+  document.getElementById('splitBar').style.width = pct + '%';
+  const left = Math.max(0, state.splitTarget - state.splitCurrent);
+  document.getElementById('splitLeftText').innerText = left > 0 ? `Осталось до цели: ${fmt(left)} (${pct}%)` : '🎉 Цель 100 000 ₽ достигнута!';
+
+  const tabsEl = document.getElementById('monthTabs');
+  tabsEl.innerHTML = '';
+  Object.keys(state.months).forEach(key => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (state.currentMonth === key ? ' active' : '');
+    btn.innerText = state.months[key].name;
+    btn.onclick = () => { state.currentMonth = key; save(); render(); };
+    tabsEl.appendChild(btn);
+  });
+  const addMonthBtn = document.createElement('button');
+  addMonthBtn.className = 'tab';
+  addMonthBtn.innerText = '+ Месяц';
+  addMonthBtn.onclick = addNewMonth;
+  tabsEl.appendChild(addMonthBtn);
+
+  const m = state.months[state.currentMonth];
+  document.getElementById('inc_sofia_zp').value = m.income.sofia_zp;
+  document.getElementById('inc_tanya_zp').value = m.income.tanya_zp;
+  document.getElementById('inc_passive').value = m.income.passive;
+  document.getElementById('inc_sofia_av').value = m.income.sofia_av;
+  document.getElementById('inc_tanya_av').value = m.income.tanya_av;
+
+  const zpInc = Number(m.income.sofia_zp) + Number(m.income.tanya_zp) + Number(m.income.passive);
+  const avInc = Number(m.income.sofia_av) + Number(m.income.tanya_av);
+  document.getElementById('totalMonthIncome').innerText = 'Всего за месяц: ' + fmt(zpInc + avInc);
+  document.getElementById('zpIncomeBadge').innerText = fmt(zpInc);
+  document.getElementById('avIncomeBadge').innerText = fmt(avInc);
+
+  renderExpenseBlock('zp', zpInc);
+  renderExpenseBlock('av', avInc);
+
+  const goalsEl = document.getElementById('goalsGrid');
+  goalsEl.innerHTML = '';
+  state.goals.forEach((g, idx) => {
+    const gPct = Math.min(100, Math.round((g.current / g.target) * 100));
+    const isShared = g.type.includes('Общая');
+    goalsEl.innerHTML += `
+      <div class="goal-item">
+        <span class="goal-tag ${isShared ? 'tag-shared' : 'tag-personal'}">${g.type}</span>
+        <div style="font-weight: 700; font-size: 15px;">${g.title}</div>
+        <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">${g.note || ''}</div>
+        <div class="goal-progress-bg"><div class="goal-progress-fill" style="width: ${gPct}%; background: ${gPct >= 100 ? 'var(--success)' : 'var(--primary)'}"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+          <span>${fmt(g.current)}</span><span style="color:var(--muted)">из ${fmt(g.target)}</span>
+        </div>
+        <div class="goal-actions">
+          <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 1000)">+1 000</button>
+          <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 5000)">+5 000</button>
+          <button class="btn-outline btn-sm" onclick="editGoalAmount(${idx})">✏️</button>
+          <button class="btn-del btn-sm" onclick="deleteGoal(${idx})" style="margin-left:auto;">✕</button>
+        </div>
+      </div>`;
+  });
+  document.getElementById('tipText').innerText = tips[tipIndex];
 }
+
 function renderExpenseBlock(type, incomeTotal) {
-const listEl = document.getElementById(type + 'ExpensesList');
-const items = state.months[state.currentMonth][type];
-listEl.innerHTML = '';
-let expSum = 0;
-items.forEach((item, idx) => {
-expSum += Number(item.amount || 0);
-const row = document.createElement('div');
-row.className = 'expense-row';
-row.innerHTML = <input type="text" value="${item.name}" onchange="updateExpense('${type}', ${idx}, 'name', this.value)"> <input type="number" value="${item.amount}" oninput="updateExpense('${type}', ${idx}, 'amount', this.value)"> <button class="btn-del" onclick="deleteExpense('${type}', ${idx})">✕</button>;
-listEl.appendChild(row);
-});
-const remain = incomeTotal - expSum;
-const half = Math.floor(remain / 2);
-document.getElementById(type + 'TotalExp').innerText = fmt(expSum);
-document.getElementById(type + 'Remain').innerText = fmt(remain);
-document.getElementById(type + 'Tanya').innerText = fmt(half);
-document.getElementById(type + 'Sofia').innerText = fmt(half);
+  const listEl = document.getElementById(type + 'ExpensesList');
+  const items = state.months[state.currentMonth][type];
+  listEl.innerHTML = '';
+  let expSum = 0;
+  items.forEach((item, idx) => {
+    expSum += Number(item.amount || 0);
+    const row = document.createElement('div');
+    row.className = 'expense-row';
+    row.innerHTML = `
+      <input type="text" value="${item.name}" onchange="updateExpense('${type}', ${idx}, 'name', this.value)">
+      <input type="number" value="${item.amount}" oninput="updateExpense('${type}', ${idx}, 'amount', this.value)">
+      <button class="btn-del" onclick="deleteExpense('${type}', ${idx})">✕</button>`;
+    listEl.appendChild(row);
+  });
+  const remain = incomeTotal - expSum;
+  const half = Math.floor(remain / 2);
+  document.getElementById(type + 'TotalExp').innerText = fmt(expSum);
+  document.getElementById(type + 'Remain').innerText = fmt(remain);
+  document.getElementById(type + 'Tanya').innerText = fmt(half);
+  document.getElementById(type + 'Sofia').innerText = fmt(half);
 }
-function updateIncome(field, val) {
-state.months[state.currentMonth].income[field] = Number(val);
-save();
-render();
-}
-function updateExpense(type, idx, field, val) {
-state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val;
-save();
-render();
-}
-function addExpense(type) {
-state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0 });
-save();
-render();
-}
-function deleteExpense(type, idx) {
-state.months[state.currentMonth][type].splice(idx, 1);
-save();
-render();
-}
-function addSplit(amount) {
-state.splitCurrent += amount;
-save();
-render();
-}
+
+function updateIncome(field, val) { state.months[state.currentMonth].income[field] = Number(val); save(); render(); }
+function updateExpense(type, idx, field, val) { state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val; save(); render(); }
+function addExpense(type) { state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0 }); save(); render(); }
+function deleteExpense(type, idx) { state.months[state.currentMonth][type].splice(idx, 1); save(); render(); }
+function addSplit(amount) { state.splitCurrent += amount; save(); render(); }
 function editSplit() {
-const val = prompt('Введите текущую сумму в копилке «Наш сплит»:', state.splitCurrent);
-if (val !== null && !isNaN(val)) {
-state.splitCurrent = Number(val);
-save();
-render();
+  const val = prompt('Введите текущую сумму в копилке «Наш сплит»:', state.splitCurrent);
+  if (val !== null && !isNaN(val)) { state.splitCurrent = Number(val); save(); render(); }
 }
-}
-function addGoalAmount(idx, amount) {
-state.goals[idx].current += amount;
-save();
-render();
-}
+function addGoalAmount(idx, amount) { state.goals[idx].current += amount; save(); render(); }
 function editGoalAmount(idx) {
-const val = prompt(Сколько уже накоплено на «${state.goals[idx].title}»?, state.goals[idx].current);
-if (val !== null && !isNaN(val)) {
-state.goals[idx].current = Number(val);
-save();
-render();
+  const val = prompt(`Сколько уже накоплено на «${state.goals[idx].title}»?`, state.goals[idx].current);
+  if (val !== null && !isNaN(val)) { state.goals[idx].current = Number(val); save(); render(); }
 }
-}
-function deleteGoal(idx) {
-if (confirm('Удалить эту цель?')) {
-state.goals.splice(idx, 1);
-save();
-render();
-}
-}
+function deleteGoal(idx) { if (confirm('Удалить эту цель?')) { state.goals.splice(idx, 1); save(); render(); } }
 function addGoal() {
-const title = prompt('Название новой цели:');
-if (!title) return;
-const target = Number(prompt('Сколько нужно накопить (₽)?', 10000));
-if (!target) return;
-const isShared = confirm('Это общая цель (ОК) или ваша личная (Отмена)?');
-state.goals.push({
-id: Date.now(),
-title,
-type: isShared ? 'Общая' : 'Личная (Танюська)',
-current: 0,
-target,
-note: ''
-});
-save();
-render();
+  const title = prompt('Название новой цели:'); if (!title) return;
+  const target = Number(prompt('Сколько нужно накопить (₽)?', 10000)); if (!target) return;
+  const isShared = confirm('Это общая цель (ОК) или ваша личная (Отмена)?');
+  state.goals.push({ id: Date.now(), title, type: isShared ? 'Общая' : 'Личная (Танюська)', current: 0, target, note: '' });
+  save(); render();
 }
 function addNewMonth() {
-const name = prompt('Название нового месяца (например, Март):');
-if (!name) return;
-const id = 'm_' + Date.now();
-const template = JSON.parse(JSON.stringify(state.months.feb));
-template.name = name;
-state.months[id] = template;
-state.currentMonth = id;
-save();
-render();
+  const name = prompt('Название нового месяца (например, Март):'); if (!name) return;
+  const id = 'm_' + Date.now();
+  const template = JSON.parse(JSON.stringify(state.months.feb));
+  template.name = name; state.months[id] = template; state.currentMonth = id; save(); render();
 }
-function nextTip() {
-tipIndex = (tipIndex + 1) % tips.length;
-document.getElementById('tipText').innerText = tips[tipIndex];
-}
+function nextTip() { tipIndex = (tipIndex + 1) % tips.length; document.getElementById('tipText').innerText = tips[tipIndex]; }
 function exportData() {
-const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
-const a = document.createElement('a');
-a.setAttribute("href", dataStr);
-a.setAttribute("download", "nashi-denezhki-backup.json");
-document.body.appendChild(a);
-a.click();
-a.remove();
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+  const a = document.createElement('a'); a.setAttribute("href", dataStr); a.setAttribute("download", "nashi-denezhki-backup.json");
+  document.body.appendChild(a); a.click(); a.remove();
 }
 function importData(event) {
-const file = event.target.files[0];
-if (!file) return;
-const reader = new FileReader();
-reader.onload = function(e) {
-try {
-state = JSON.parse(e.target.result);
-save();
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) { try { state = JSON.parse(e.target.result); save(); render(); alert('База загружена!'); } catch (err) { alert('Ошибка чтения файла'); } };
+  reader.readAsText(file);
+}
+function resetDemo() { if (confirm('Вернуть таблицы и цели к исходному виду?')) { state = JSON.parse(JSON.stringify(defaultData)); save(); render(); } }
+
 render();
-alert('База успешно загружена!');
-} catch (err) {
-alert('Ошибка при чтении файла.');
-}
-};
-reader.readAsText(file);
-}
-function resetDemo() {
-if (confirm('Вернуть таблицы и цели к исходному виду?')) {
-state = JSON.parse(JSON.stringify(defaultData));
-save();
-render();
-}
-}
-render();
+</script>
+</body>
+</html>
