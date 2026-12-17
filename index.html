@@ -392,3 +392,395 @@
                 <p style="font-size: 13px; opacity: 0.9;">Цель: накопить 100 000 ₽ и больше не трогать</p>
             </div>
             <div style="text-align: right;">
+                            <div style="text-align: right;">
+                <div id="splitCurrentText" style="font-size: 22px; font-weight: 800;">70 000 ₽</div>
+                <div style="font-size: 12px; opacity: 0.85;">из 100 000 ₽</div>
+            </div>
+        </div>
+        <div class="progress-bg">
+            <div class="progress-fill" id="splitBar" style="width: 70%;"></div>
+        </div>
+        <div class="split-controls">
+            <div id="splitLeftText" style="font-size: 13px; font-weight: 600;">Осталось до цели: 30 000 ₽</div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button class="btn-white btn-sm" onclick="addSplit(5000)">+ 5 000 ₽ (ЗП)</button>
+                <button class="btn-white btn-sm" onclick="addSplit(10000)">+ 10 000 ₽ (Аванс)</button>
+                <button class="btn-white btn-sm" onclick="editSplit()">✏️ Изменить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Вкладки месяцев -->
+    <div class="tabs" id="monthTabs"></div>
+
+    <!-- Блок доходов -->
+    <div class="card" style="margin-bottom: 20px;">
+        <div class="card-header">
+            <div class="card-title">💰 Поступления за месяц</div>
+            <div class="badge" id="totalMonthIncome">Всего: 157 400 ₽</div>
+        </div>
+        <div class="income-grid">
+            <div class="input-group">
+                <label>Софья • ЗП (10-е)</label>
+                <input type="number" id="inc_sofia_zp" oninput="updateIncome('sofia_zp', this.value)">
+            </div>
+            <div class="input-group">
+                <label>Танюська • ЗП (10-е)</label>
+                <input type="number" id="inc_tanya_zp" oninput="updateIncome('tanya_zp', this.value)">
+            </div>
+            <div class="input-group">
+                <label>Пассивка (в ЗП)</label>
+                <input type="number" id="inc_passive" oninput="updateIncome('passive', this.value)">
+            </div>
+            <div class="input-group">
+                <label>Софья • Аванс (25-е)</label>
+                <input type="number" id="inc_sofia_av" oninput="updateIncome('sofia_av', this.value)">
+            </div>
+            <div class="input-group">
+                <label>Танюська • Аванс (25-е)</label>
+                <input type="number" id="inc_tanya_av" oninput="updateIncome('tanya_av', this.value)">
+            </div>
+        </div>
+    </div>
+
+    <!-- Зарплата и Аванс -->
+    <div class="grid-2">
+        <!-- Зарплата -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📅 Зарплата (10 число)</div>
+                <div class="badge" id="zpIncomeBadge">97 400 ₽</div>
+            </div>
+            <div id="zpExpensesList"></div>
+            <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px;" onclick="addExpense('zp')">+ Добавить расход</button>
+
+            <div class="summary-box">
+                <div class="summary-line">
+                    <span style="color: var(--muted);">Обязательные расходы:</span>
+                    <strong id="zpTotalExp">0 ₽</strong>
+                </div>
+                <div class="summary-line total">
+                    <span>Свободный остаток:</span>
+                    <span id="zpRemain">0 ₽</span>
+                </div>
+                <div class="personal-split">
+                    <span>👩 Танюське: <span id="zpTanya">0 ₽</span></span>
+                    <span>👱‍♀️ Софье: <span id="zpSofia">0 ₽</span></span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Аванс -->
+        <div class="card">
+            <div class="card-header">
+                <div class="card-title">📅 Аванс (25 число)</div>
+                <div class="badge" id="avIncomeBadge">60 000 ₽</div>
+            </div>
+            <div id="avExpensesList"></div>
+            <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px;" onclick="addExpense('av')">+ Добавить расход</button>
+
+            <div class="summary-box">
+                <div class="summary-line">
+                    <span style="color: var(--muted);">Обязательные расходы:</span>
+                    <strong id="avTotalExp">0 ₽</strong>
+                </div>
+                <div class="summary-line total">
+                    <span>Свободный остаток:</span>
+                    <span id="avRemain">0 ₽</span>
+                </div>
+                <div class="personal-split">
+                    <span>👩 Танюське: <span id="avTanya">0 ₽</span></span>
+                    <span>👱‍♀️ Софье: <span id="avSofia">0 ₽</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Финансовые цели -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h2 style="font-size: 18px; font-weight: 800;">🎯 Наши финансовые цели</h2>
+        <button class="btn-primary btn-sm" onclick="addGoal()">+ Новая цель</button>
+    </div>
+    <div class="goals-grid" id="goalsGrid"></div>
+
+    <!-- Финансовая грамотность -->
+    <div class="tip-card">
+        <div class="tip-title">
+            <span>💡 Совет дня по финансовой грамотности</span>
+            <button class="btn-outline btn-sm" style="margin-left: auto; background: #fef3c7; border-color: #fcd34d;" onclick="nextTip()">Другой совет →</button>
+        </div>
+        <div class="tip-text" id="tipText"></div>
+    </div>
+</div>
+
+<script>
+    const defaultData = {
+        currentMonth: 'jan',
+        splitCurrent: 70000,
+        splitTarget: 100000,
+        months: {
+            dec: {
+                name: 'Декабрь',
+                income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
+                zp: [
+                    { name: 'Квартира', amount: 28000 },
+                    { name: 'Электричество', amount: 5500 },
+                    { name: 'Животные', amount: 3000 },
+                    { name: 'Продукты', amount: 14000 },
+                    { name: 'Отэц', amount: 7500 },
+                    { name: 'Вкусняшки', amount: 2000 },
+                    { name: 'Наш сплит', amount: 5000 },
+                    { name: 'Стрижка', amount: 10000 },
+                    { name: 'Покраска', amount: 7000 }
+                ],
+                av: [
+                    { name: 'Животные', amount: 3000 },
+                    { name: 'Продукты', amount: 12000 },
+                    { name: 'Телефон', amount: 350 },
+                    { name: 'Интернет', amount: 550 },
+                    { name: 'Отэц', amount: 7500 },
+                    { name: 'Вкусняшки', amount: 2000 },
+                    { name: 'Наш сплит', amount: 10000 }
+                ]
+            },
+            jan: {
+                name: 'Январь',
+                income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
+                zp: [
+                    { name: 'Квартира', amount: 28000 },
+                    { name: 'Электричество', amount: 5500 },
+                    { name: 'Животные', amount: 3000 },
+                    { name: 'Продукты', amount: 14000 },
+                    { name: 'Наш сплит', amount: 5000 }
+                ],
+                av: [
+                    { name: 'Животные', amount: 3000 },
+                    { name: 'Продукты', amount: 12000 },
+                    { name: 'Телефон', amount: 350 },
+                    { name: 'Интернет', amount: 550 },
+                    { name: 'Наш сплит', amount: 10000 }
+                ]
+            },
+            feb: {
+                name: 'Февраль (План)',
+                income: { sofia_zp: 35000, tanya_zp: 40000, passive: 22400, sofia_av: 30000, tanya_av: 30000 },
+                zp: [
+                    { name: 'Квартира', amount: 28000 },
+                    { name: 'Электричество', amount: 5500 },
+                    { name: 'Животные', amount: 3000 },
+                    { name: 'Продукты', amount: 14000 },
+                    { name: 'Отэц', amount: 4000 },
+                    { name: 'Наш сплит (финал до 100к)', amount: 5000 }
+                ],
+                av: [
+                    { name: 'Животные', amount: 3000 },
+                    { name: 'Продукты', amount: 12000 },
+                    { name: 'Телефон', amount: 350 },
+                    { name: 'Интернет', amount: 550 },
+                    { name: 'Отэц', amount: 4000 }
+                ]
+            }
+        },
+        goals: [
+            { id: 1, title: '🎂 ДР мамы (до 13 янв)', type: 'Личная (Танюська)', current: 0, target: 16200, note: 'Одеяло 6к, торт 5.8к, цветы 3.3к, украшения 1.1к' },
+            { id: 2, title: '🏊‍♀️ Бассейн (1 месяц)', type: 'Личная (Танюська)', current: 0, target: 3800, note: 'Пробный абонемент в январе' },
+            { id: 3, title: '🐈 Ветеринар для кота', type: 'Общая (по 7 000 ₽)', current: 0, target: 14000, note: 'Конец января' },
+            { id: 4, title: '🎁 Подарок Софье', type: 'Личная (Танюська)', current: 0, target: 25000, note: 'Конец февраля' }
+        ]
+    };
+
+    const tips = [
+        "Правило «Сначала заплати себе»: вы уже делаете это идеально! Перевод в «Наш сплит» сразу в день зарплаты и аванса — главный секрет накоплений.",
+        "Правило 50 / 30 / 20: в идеале 50% дохода должно уходить на обязательные нужды (квартира, еда, коммуналка), 30% на желания и 20% в копилку и цели.",
+        "Тест-драйв крупных трат: взять абонемент в бассейн сначала на 1 месяц (3 800 ₽), а не сразу на год (25 000 ₽) — отличный способ защитить бюджет от импульсивных покупок.",
+        "Метод конвертов для целей: когда вы откладываете на подарок или праздник заранее равными частями с 2–3 выплат, покупка не бьет по кошельку.",
+        "Неприкосновенный запас: когда «Наш сплит» достигнет 100 000 ₽, переложите его на накопительный счет с ежедневным начислением процентов — деньги начнут приносить ~1 200–1 500 ₽ пассивного дохода в месяц."
+    ];
+
+let state = JSON.parse(localStorage.getItem('budgetAppState')) || defaultData;
+let tipIndex = 0;
+function save() {
+localStorage.setItem('budgetAppState', JSON.stringify(state));
+}
+function fmt(num) {
+return Number(num).toLocaleString('ru-RU') + ' ₽';
+}
+function render() {
+const pct = Math.min(100, Math.round((state.splitCurrent / state.splitTarget) * 100));
+document.getElementById('splitCurrentText').innerText = fmt(state.splitCurrent);
+document.getElementById('splitBar').style.width = pct + '%';
+const left = Math.max(0, state.splitTarget - state.splitCurrent);
+document.getElementById('splitLeftText').innerText = left > 0 ? Осталось до цели: ${fmt(left)} (${pct}%) : '🎉 Цель 100 000 ₽ достигнута!';
+const tabsEl = document.getElementById('monthTabs');
+tabsEl.innerHTML = '';
+Object.keys(state.months).forEach(key => {
+const btn = document.createElement('button');
+btn.className = 'tab' + (state.currentMonth === key ? ' active' : '');
+btn.innerText = state.months[key].name;
+btn.onclick = () => { state.currentMonth = key; save(); render(); };
+tabsEl.appendChild(btn);
+});
+const addMonthBtn = document.createElement('button');
+addMonthBtn.className = 'tab';
+addMonthBtn.innerText = '+ Месяц';
+addMonthBtn.onclick = addNewMonth;
+tabsEl.appendChild(addMonthBtn);
+const m = state.months[state.currentMonth];
+document.getElementById('inc_sofia_zp').value = m.income.sofia_zp;
+document.getElementById('inc_tanya_zp').value = m.income.tanya_zp;
+document.getElementById('inc_passive').value = m.income.passive;
+document.getElementById('inc_sofia_av').value = m.income.sofia_av;
+document.getElementById('inc_tanya_av').value = m.income.tanya_av;
+const zpInc = Number(m.income.sofia_zp) + Number(m.income.tanya_zp) + Number(m.income.passive);
+const avInc = Number(m.income.sofia_av) + Number(m.income.tanya_av);
+document.getElementById('totalMonthIncome').innerText = 'Всего за месяц: ' + fmt(zpInc + avInc);
+document.getElementById('zpIncomeBadge').innerText = fmt(zpInc);
+document.getElementById('avIncomeBadge').innerText = fmt(avInc);
+renderExpenseBlock('zp', zpInc);
+renderExpenseBlock('av', avInc);
+const goalsEl = document.getElementById('goalsGrid');
+goalsEl.innerHTML = '';
+state.goals.forEach((g, idx) => {
+const gPct = Math.min(100, Math.round((g.current / g.target) * 100));
+const isShared = g.type.includes('Общая');
+goalsEl.innerHTML += <div class="goal-item"> <span class="goal-tag ${isShared ? 'tag-shared' : 'tag-personal'}">${g.type}</span> <div style="font-weight: 700; font-size: 15px;">${g.title}</div> <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">${g.note || ''}</div> <div class="goal-progress-bg"> <div class="goal-progress-fill" style="width: ${gPct}%; background: ${gPct >= 100 ? 'var(--success)' : 'var(--primary)'}"></div> </div> <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;"> <span>${fmt(g.current)}</span> <span style="color:var(--muted)">из ${fmt(g.target)}</span> </div> <div class="goal-actions"> <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 1000)">+1 000</button> <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 5000)">+5 000</button> <button class="btn-outline btn-sm" onclick="editGoalAmount(${idx})">✏️</button> <button class="btn-del btn-sm" onclick="deleteGoal(${idx})" style="margin-left:auto;">✕</button> </div> </div>;
+});
+document.getElementById('tipText').innerText = tips[tipIndex];
+}
+function renderExpenseBlock(type, incomeTotal) {
+const listEl = document.getElementById(type + 'ExpensesList');
+const items = state.months[state.currentMonth][type];
+listEl.innerHTML = '';
+let expSum = 0;
+items.forEach((item, idx) => {
+expSum += Number(item.amount || 0);
+const row = document.createElement('div');
+row.className = 'expense-row';
+row.innerHTML = <input type="text" value="${item.name}" onchange="updateExpense('${type}', ${idx}, 'name', this.value)"> <input type="number" value="${item.amount}" oninput="updateExpense('${type}', ${idx}, 'amount', this.value)"> <button class="btn-del" onclick="deleteExpense('${type}', ${idx})">✕</button>;
+listEl.appendChild(row);
+});
+const remain = incomeTotal - expSum;
+const half = Math.floor(remain / 2);
+document.getElementById(type + 'TotalExp').innerText = fmt(expSum);
+document.getElementById(type + 'Remain').innerText = fmt(remain);
+document.getElementById(type + 'Tanya').innerText = fmt(half);
+document.getElementById(type + 'Sofia').innerText = fmt(half);
+}
+function updateIncome(field, val) {
+state.months[state.currentMonth].income[field] = Number(val);
+save();
+render();
+}
+function updateExpense(type, idx, field, val) {
+state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val;
+save();
+render();
+}
+function addExpense(type) {
+state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0 });
+save();
+render();
+}
+function deleteExpense(type, idx) {
+state.months[state.currentMonth][type].splice(idx, 1);
+save();
+render();
+}
+function addSplit(amount) {
+state.splitCurrent += amount;
+save();
+render();
+}
+function editSplit() {
+const val = prompt('Введите текущую сумму в копилке «Наш сплит»:', state.splitCurrent);
+if (val !== null && !isNaN(val)) {
+state.splitCurrent = Number(val);
+save();
+render();
+}
+}
+function addGoalAmount(idx, amount) {
+state.goals[idx].current += amount;
+save();
+render();
+}
+function editGoalAmount(idx) {
+const val = prompt(Сколько уже накоплено на «${state.goals[idx].title}»?, state.goals[idx].current);
+if (val !== null && !isNaN(val)) {
+state.goals[idx].current = Number(val);
+save();
+render();
+}
+}
+function deleteGoal(idx) {
+if (confirm('Удалить эту цель?')) {
+state.goals.splice(idx, 1);
+save();
+render();
+}
+}
+function addGoal() {
+const title = prompt('Название новой цели:');
+if (!title) return;
+const target = Number(prompt('Сколько нужно накопить (₽)?', 10000));
+if (!target) return;
+const isShared = confirm('Это общая цель (ОК) или ваша личная (Отмена)?');
+state.goals.push({
+id: Date.now(),
+title,
+type: isShared ? 'Общая' : 'Личная (Танюська)',
+current: 0,
+target,
+note: ''
+});
+save();
+render();
+}
+function addNewMonth() {
+const name = prompt('Название нового месяца (например, Март):');
+if (!name) return;
+const id = 'm_' + Date.now();
+const template = JSON.parse(JSON.stringify(state.months.feb));
+template.name = name;
+state.months[id] = template;
+state.currentMonth = id;
+save();
+render();
+}
+function nextTip() {
+tipIndex = (tipIndex + 1) % tips.length;
+document.getElementById('tipText').innerText = tips[tipIndex];
+}
+function exportData() {
+const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+const a = document.createElement('a');
+a.setAttribute("href", dataStr);
+a.setAttribute("download", "nashi-denezhki-backup.json");
+document.body.appendChild(a);
+a.click();
+a.remove();
+}
+function importData(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(e) {
+try {
+state = JSON.parse(e.target.result);
+save();
+render();
+alert('База успешно загружена!');
+} catch (err) {
+alert('Ошибка при чтении файла.');
+}
+};
+reader.readAsText(file);
+}
+function resetDemo() {
+if (confirm('Вернуть таблицы и цели к исходному виду?')) {
+state = JSON.parse(JSON.stringify(defaultData));
+save();
+render();
+}
+}
+render();
