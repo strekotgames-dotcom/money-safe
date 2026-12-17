@@ -223,6 +223,11 @@ const tips = [
 let state = JSON.parse(localStorage.getItem('budgetAppState')) || defaultData;
 let tipIndex = 0;
 
+// Автоматически обновляем имя кота на Масика
+state.goals.forEach(g => {
+  if (g.title.includes('Ветеринар')) g.title = '🐈 Ветеринар для Масика';
+});
+
 function save() { localStorage.setItem('budgetAppState', JSON.stringify(state)); }
 function fmt(num) { return Number(num).toLocaleString('ru-RU') + ' ₽'; }
 
@@ -267,23 +272,30 @@ function render() {
   const goalsEl = document.getElementById('goalsGrid');
   goalsEl.innerHTML = '';
   state.goals.forEach((g, idx) => {
+    const isDone = g.current >= g.target;
     const gPct = Math.min(100, Math.round((g.current / g.target) * 100));
     const isShared = g.type.includes('Общая');
     goalsEl.innerHTML += `
-      <div class="goal-item">
-        <span class="goal-tag ${isShared ? 'tag-shared' : 'tag-personal'}">${g.type}</span>
-        <div style="font-weight: 700; font-size: 15px;">${g.title}</div>
-        <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">${g.note || ''}</div>
-        <div class="goal-progress-bg"><div class="goal-progress-fill" style="width: ${gPct}%; background: ${gPct >= 100 ? 'var(--success)' : 'var(--primary)'}"></div></div>
-        <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
-          <span>${fmt(g.current)}</span><span style="color:var(--muted)">из ${fmt(g.target)}</span>
-        </div>
-        <div class="goal-actions">
-          <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 1000)">+1 000</button>
-          <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 5000)">+5 000</button>
-          <button class="btn-outline btn-sm" onclick="editGoalAmount(${idx})">✏️</button>
-          <button class="btn-del btn-sm" onclick="deleteGoal(${idx})" style="margin-left:auto;">✕</button>
-        </div>
+      <div class="goal-item" style="${isDone ? 'background:#ecfdf5; border-color:#10b981; text-align:center; padding:24px 16px;' : ''}">
+        ${isDone ? `
+          <div style="font-size:28px; margin-bottom:6px;">🎉</div>
+          <div style="font-weight:800; font-size:16px; color:#065f46;">Цель достигнута! Поздравляю!</div>
+          <div style="font-size:13px; color:#047857; margin-top:4px;">«${g.title}» (${fmt(g.target)})</div>
+        ` : `
+          <span class="goal-tag ${isShared ? 'tag-shared' : 'tag-personal'}">${g.type}</span>
+          <div style="font-weight: 700; font-size: 15px;">${g.title}</div>
+          <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">${g.note || ''}</div>
+          <div class="goal-progress-bg"><div class="goal-progress-fill" style="width: ${gPct}%;"></div></div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700;">
+            <span>${fmt(g.current)}</span><span style="color:var(--muted)">из ${fmt(g.target)}</span>
+          </div>
+          <div class="goal-actions">
+            <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 1000)">+1 000</button>
+            <button class="btn-outline btn-sm" onclick="addGoalAmount(${idx}, 5000)">+5 000</button>
+            <button class="btn-outline btn-sm" onclick="editGoalAmount(${idx})">✏️</button>
+            <button class="btn-del btn-sm" onclick="deleteGoal(${idx})" style="margin-left:auto;">✕</button>
+          </div>
+        `}
       </div>`;
   });
   document.getElementById('tipText').innerText = tips[tipIndex];
@@ -312,6 +324,21 @@ function renderExpenseBlock(type, incomeTotal) {
   document.getElementById(type + 'Sofia').innerText = fmt(half);
 }
 
+function checkGoalComplete(idx) {
+  const g = state.goals[idx];
+  if (g && g.current >= g.target) {
+    render();
+    setTimeout(() => {
+      state.goals.splice(idx, 1);
+      save();
+      render();
+    }, 3000);
+  } else {
+    save();
+    render();
+  }
+}
+
 function updateIncome(field, val) { state.months[state.currentMonth].income[field] = Number(val); save(); render(); }
 function updateExpense(type, idx, field, val) { state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val; save(); render(); }
 function addExpense(type) { state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0 }); save(); render(); }
@@ -321,10 +348,10 @@ function editSplit() {
   const val = prompt('Введите текущую сумму в копилке «Наш сплит»:', state.splitCurrent);
   if (val !== null && !isNaN(val)) { state.splitCurrent = Number(val); save(); render(); }
 }
-function addGoalAmount(idx, amount) { state.goals[idx].current += amount; save(); render(); }
+function addGoalAmount(idx, amount) { state.goals[idx].current += amount; checkGoalComplete(idx); }
 function editGoalAmount(idx) {
   const val = prompt(`Сколько уже накоплено на «${state.goals[idx].title}»?`, state.goals[idx].current);
-  if (val !== null && !isNaN(val)) { state.goals[idx].current = Number(val); save(); render(); }
+  if (val !== null && !isNaN(val)) { state.goals[idx].current = Number(val); checkGoalComplete(idx); }
 }
 function deleteGoal(idx) { if (confirm('Удалить эту цель?')) { state.goals.splice(idx, 1); save(); render(); } }
 function addGoal() {
