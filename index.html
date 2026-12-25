@@ -42,6 +42,10 @@
   .expense-row input[type="text"] { flex: 2; font-weight: 500; }
   .expense-row input[type="number"] { flex: 1; text-align: right; }
   .btn-del { background: #fee2e2; color: var(--danger); padding: 8px 10px; border-radius: 8px; }
+   .btn-check { background: #f1f5f9; color: var(--muted); padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); }
+  .expense-row.done .btn-check { background: var(--success); color: #fff; border-color: var(--success); }
+  .expense-row.done input[type="text"] { text-decoration: line-through; color: var(--muted); background: #f8fafc; }
+  .expense-row.done input[type="number"] { color: var(--success); background: #f8fafc; }
   .summary-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); }
   .summary-line { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; }
   .summary-line.total { font-size: 16px; font-weight: 800; color: var(--success); margin-top: 6px; }
@@ -311,8 +315,9 @@ function renderExpenseBlock(type, incomeTotal) {
   items.forEach((item, idx) => {
     expSum += Number(item.amount || 0);
     const row = document.createElement('div');
-    row.className = 'expense-row';
+    row.className = 'expense-row' + (item.done ? ' done' : '');
     row.innerHTML = `
+      <button class="btn-check" onclick="toggleExpenseDone('${type}', ${idx})" title="Отметить как выполненное">${item.done ? '✅' : '⬜'}</button>
       <input type="text" value="${item.name}" onchange="updateExpense('${type}', ${idx}, 'name', this.value)">
       <input type="number" value="${item.amount}" oninput="updateExpense('${type}', ${idx}, 'amount', this.value)">
       <button class="btn-del" onclick="deleteExpense('${type}', ${idx})">✕</button>`;
@@ -325,6 +330,18 @@ function renderExpenseBlock(type, incomeTotal) {
   document.getElementById(type + 'Tanya').innerText = fmt(half);
   document.getElementById(type + 'Sofia').innerText = fmt(half);
 }
+
+function toggleExpenseDone(type, idx) {
+  state.months[state.currentMonth][type][idx].done = !state.months[state.currentMonth][type][idx].done;
+  save();
+  render();
+}
+
+function updateIncome(field, val) { state.months[state.currentMonth].income[field] = Number(val); save(); render(); }
+function updateExpense(type, idx, field, val) { state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val; save(); render(); }
+function addExpense(type) { state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0, done: false }); save(); render(); }
+function deleteExpense(type, idx) { state.months[state.currentMonth][type].splice(idx, 1); save(); render(); }
+
 
 function checkGoalComplete(idx) {
   const g = state.goals[idx];
