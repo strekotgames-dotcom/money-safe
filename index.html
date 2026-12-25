@@ -145,37 +145,55 @@
     </div>
   </div>
  
-  <!-- Личный блок Танюськи -->
+   <!-- Личный блок Танюськи -->
   <div class="card" style="margin-bottom: 20px; border: 2px solid #f472b6; background: #fffafc;">
     <div class="card-header">
-      <div class="card-title" style="color: #be185d;">👩 Личный бюджет Танюськи (моя половина)</div>
-      <div class="badge" style="background: #fce7f3; color: #be185d;" id="tanyaTotalFreeBadge">Свободно за месяц: 0 ₽</div>
+      <div class="card-title" style="color: #be185d;">👩 Личный бюджет Танюськи (моя половина и бонусы)</div>
     </div>
-    <div class="grid-2" style="margin-bottom: 0;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px;">
+      <!-- Колонка 1: Зарплата -->
       <div>
         <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:10px; color:#831843;">
           <span>📅 С Зарплаты (10-е)</span>
           <span>Моя доля: <span id="tanyaZpStart">0 ₽</span></span>
         </div>
         <div id="tanyaZpList"></div>
-        <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px; border-color: #f9a8d4;" onclick="addTanyaExp('zp')">+ Добавить личную трату / вклад</button>
+        <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px; border-color: #f9a8d4;" onclick="addTanyaExp('zp')">+ Добавить трату / вклад</button>
         <div class="personal-split" style="background: #fce7f3; color: #9d174d; margin-top: 12px;">
-          <span>🛍️ Остаток себе на жизнь:</span>
+          <span>🛍️ Остаток с ЗП:</span>
           <span id="tanyaZpFinal">0 ₽</span>
         </div>
       </div>
+
+      <!-- Колонка 2: Аванс -->
       <div>
         <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:10px; color:#831843;">
           <span>📅 С Аванса (25-е)</span>
           <span>Моя доля: <span id="tanyaAvStart">0 ₽</span></span>
         </div>
         <div id="tanyaAvList"></div>
-        <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px; border-color: #f9a8d4;" onclick="addTanyaExp('av')">+ Добавить личную трату / вклад</button>
+        <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px; border-color: #f9a8d4;" onclick="addTanyaExp('av')">+ Добавить трату / вклад</button>
         <div class="personal-split" style="background: #fce7f3; color: #9d174d; margin-top: 12px;">
-          <span>🛍️ Остаток себе на жизнь:</span>
+          <span>🛍️ Остаток с Аванса:</span>
           <span id="tanyaAvFinal">0 ₽</span>
         </div>
       </div>
+
+      <!-- Колонка 3: Приятные бонусы -->
+      <div style="background: #fdf2f8; padding: 12px; border-radius: 12px; border: 1px dashed #f472b6;">
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:10px; color:#9d174d;">
+          <span>🎁 Приятные бонусы</span>
+          <span style="font-size:12px; font-weight:500;">ДР, НГ, 8 марта</span>
+        </div>
+        <div id="tanyaBonusList"></div>
+        <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px; border-color: #f472b6; background: #fff;" onclick="addTanyaBonus()">+ Добавить бонус</button>
+      </div>
+    </div>
+
+    <!-- Общий итог с учетом бонусов -->
+    <div class="personal-split" style="background: #fbcfe8; color: #831843; margin-top: 16px; font-size: 15px;">
+      <span>✨ Итого личный остаток (с учетом бонусов):</span>
+      <span id="tanyaGrandTotal">0 ₽</span>
     </div>
   </div>
 
@@ -339,6 +357,8 @@ function recalcAllTotals() {
 
   const tZpExp = (m.tanyaZp || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
   const tAvExp = (m.tanyaAv || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const tBonusSum = (m.tanyaBonus || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
   const tZpFinal = zpHalf - tZpExp;
   const tAvFinal = avHalf - tAvExp;
 
@@ -346,8 +366,9 @@ function recalcAllTotals() {
   document.getElementById('tanyaAvStart').innerText = fmt(avHalf);
   document.getElementById('tanyaZpFinal').innerText = fmt(tZpFinal);
   document.getElementById('tanyaAvFinal').innerText = fmt(tAvFinal);
-  document.getElementById('tanyaTotalFreeBadge').innerText = 'Свободно себе за месяц: ' + fmt(tZpFinal + tAvFinal);
+  document.getElementById('tanyaGrandTotal').innerText = fmt(tZpFinal + tAvFinal + tBonusSum);
 }
+
 function render() {
   const pct = Math.min(100, Math.round((state.splitCurrent / state.splitTarget) * 100));
   document.getElementById('splitCurrentText').innerText = fmt(state.splitCurrent);
