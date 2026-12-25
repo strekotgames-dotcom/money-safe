@@ -402,6 +402,7 @@ function render() {
   renderExpenseBlock('av');
   renderTanyaBlock('zp');
   renderTanyaBlock('av');
+ renderTanyaBonusBlock();
   recalcAllTotals();
 
   const goalsEl = document.getElementById('goalsGrid');
@@ -478,6 +479,46 @@ function toggleTanyaDone(type, idx) { const key = type === 'zp' ? 'tanyaZp' : 't
 function updateTanyaExp(type, idx, field, val) { const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv'; state.months[state.currentMonth][key][idx][field] = field === 'amount' ? Number(val) : val; save(); if (field === 'amount') recalcAllTotals(); }
 function addTanyaExp(type) { const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv'; state.months[state.currentMonth][key].push({ name: 'Вклад / трата', amount: 0, done: false }); save(); render(); }
 function deleteTanyaExp(type, idx) { const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv'; state.months[state.currentMonth][key].splice(idx, 1); save(); render(); }
+ function renderTanyaBonusBlock() {
+  const listEl = document.getElementById('tanyaBonusList');
+  if (!listEl) return;
+  const items = state.months[state.currentMonth].tanyaBonus || [];
+  listEl.innerHTML = '';
+  items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'expense-row';
+    row.innerHTML = `
+      <input type="text" value="${item.name}" onchange="updateTanyaBonus(${idx}, 'name', this.value)" placeholder="Например: Подарок на ДР">
+      <input type="number" value="${item.amount}" oninput="updateTanyaBonus(${idx}, 'amount', this.value)" style="color: #be185d;">
+      <button class="btn-del" onclick="deleteTanyaBonus(${idx})">✕</button>`;
+    listEl.appendChild(row);
+  });
+}
+
+function updateTanyaBonus(idx, field, val) {
+  const m = state.months[state.currentMonth];
+  if (!m.tanyaBonus) m.tanyaBonus = [];
+  m.tanyaBonus[idx][field] = field === 'amount' ? Number(val) : val;
+  save();
+  if (field === 'amount') recalcAllTotals();
+}
+
+function addTanyaBonus() {
+  const m = state.months[state.currentMonth];
+  if (!m.tanyaBonus) m.tanyaBonus = [];
+  m.tanyaBonus.push({ name: 'Подарок / бонус', amount: 0 });
+  save();
+  render();
+}
+
+function deleteTanyaBonus(idx) {
+  const m = state.months[state.currentMonth];
+  if (!m.tanyaBonus) return;
+  m.tanyaBonus.splice(idx, 1);
+  save();
+  render();
+}
+
 
 function checkGoalComplete(idx) {
   const g = state.goals[idx];
