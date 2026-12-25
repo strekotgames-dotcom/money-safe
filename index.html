@@ -338,7 +338,24 @@ function toggleExpenseDone(type, idx) {
 }
 
 function updateIncome(field, val) { state.months[state.currentMonth].income[field] = Number(val); save(); render(); }
-function updateExpense(type, idx, field, val) { state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val; save(); render(); }
+function updateExpense(type, idx, field, val) {
+  state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val;
+  save();
+  if (field === 'amount') {
+    const m = state.months[state.currentMonth];
+    const inc = type === 'zp'
+      ? Number(m.income.sofia_zp) + Number(m.income.tanya_zp) + Number(m.income.passive)
+      : Number(m.income.sofia_av) + Number(m.income.tanya_av);
+    const expSum = m[type].reduce((sum, item) => sum + Number(item.amount || 0), 0);
+    const remain = inc - expSum;
+    const half = Math.floor(remain / 2);
+    document.getElementById(type + 'TotalExp').innerText = fmt(expSum);
+    document.getElementById(type + 'Remain').innerText = fmt(remain);
+    document.getElementById(type + 'Tanya').innerText = fmt(half);
+    document.getElementById(type + 'Sofia').innerText = fmt(half);
+  }
+}
+
 function addExpense(type) { state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0, done: false }); save(); render(); }
 function deleteExpense(type, idx) { state.months[state.currentMonth][type].splice(idx, 1); save(); render(); }
 
@@ -358,10 +375,6 @@ function checkGoalComplete(idx) {
   }
 }
 
-function updateIncome(field, val) { state.months[state.currentMonth].income[field] = Number(val); save(); render(); }
-function updateExpense(type, idx, field, val) { state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val; save(); render(); }
-function addExpense(type) { state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0 }); save(); render(); }
-function deleteExpense(type, idx) { state.months[state.currentMonth][type].splice(idx, 1); save(); render(); }
 function addSplit(amount) { state.splitCurrent += amount; save(); render(); }
 function editSplit() {
   const val = prompt('Введите текущую сумму в копилке «Наш сплит»:', state.splitCurrent);
