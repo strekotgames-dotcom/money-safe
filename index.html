@@ -144,6 +144,40 @@
       </div>
     </div>
   </div>
+ 
+  <!-- Личный блок Танюськи -->
+  <div class="card" style="margin-bottom: 20px; border: 2px solid #f472b6; background: #fffafc;">
+    <div class="card-header">
+      <div class="card-title" style="color: #be185d;">👩 Личный бюджет Танюськи (моя половина)</div>
+      <div class="badge" style="background: #fce7f3; color: #be185d;" id="tanyaTotalFreeBadge">Свободно за месяц: 0 ₽</div>
+    </div>
+    <div class="grid-2" style="margin-bottom: 0;">
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:10px; color:#831843;">
+          <span>📅 С Зарплаты (10-е)</span>
+          <span>Моя доля: <span id="tanyaZpStart">0 ₽</span></span>
+        </div>
+        <div id="tanyaZpList"></div>
+        <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px; border-color: #f9a8d4;" onclick="addTanyaExp('zp')">+ Добавить личную трату / вклад</button>
+        <div class="personal-split" style="background: #fce7f3; color: #9d174d; margin-top: 12px;">
+          <span>🛍️ Остаток себе на жизнь:</span>
+          <span id="tanyaZpFinal">0 ₽</span>
+        </div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700; margin-bottom:10px; color:#831843;">
+          <span>📅 С Аванса (25-е)</span>
+          <span>Моя доля: <span id="tanyaAvStart">0 ₽</span></span>
+        </div>
+        <div id="tanyaAvList"></div>
+        <button class="btn-outline btn-sm" style="width: 100%; margin-top: 6px; border-color: #f9a8d4;" onclick="addTanyaExp('av')">+ Добавить личную трату / вклад</button>
+        <div class="personal-split" style="background: #fce7f3; color: #9d174d; margin-top: 12px;">
+          <span>🛍️ Остаток себе на жизнь:</span>
+          <span id="tanyaAvFinal">0 ₽</span>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
     <h2 style="font-size: 18px; font-weight: 800;">🎯 Наши финансовые цели</h2>
@@ -229,7 +263,46 @@ const tips = [
 let state = JSON.parse(localStorage.getItem('budgetAppState')) || defaultData;
 let tipIndex = 0;
 
-// Автоматически обновляем имя кота на Масика
+// Начальный шаблон личных трат Танюськи по месяцам
+const defaultTanyaPlans = {
+  dec: {
+    zp: [],
+    av: [
+      { name: 'Вклад: ДР мамы (часть 1)', amount: 7000, done: false },
+      { name: 'Новогодний подарок Софье', amount: 3000, done: false }
+    ]
+  },
+  jan: {
+    zp: [
+      { name: 'Вклад: ДР мамы (закрыть)', amount: 7200, done: false },
+      { name: 'Бассейн (1 месяц)', amount: 3800, done: false },
+      { name: 'Вклад: Подарок Софье', amount: 2000, done: false }
+    ],
+    av: [
+      { name: 'Вклад: Масик (ветеринар)', amount: 7000, done: false },
+      { name: 'Вклад: Подарок Софье', amount: 4000, done: false }
+    ]
+  },
+  feb: {
+    zp: [
+      { name: 'Вклад: Подарок Софье', amount: 10000, done: false }
+    ],
+    av: [
+      { name: 'Вклад: Подарок Софье (финал)', amount: 9000, done: false }
+    ]
+  }
+};
+
+// Автоматически добавляем личный блок в сохраненную базу и обновляем имя кота
+Object.keys(state.months).forEach(k => {
+  if (!state.months[k].tanyaZp) {
+    state.months[k].tanyaZp = defaultTanyaPlans[k] ? JSON.parse(JSON.stringify(defaultTanyaPlans[k].zp)) : [];
+  }
+  if (!state.months[k].tanyaAv) {
+    state.months[k].tanyaAv = defaultTanyaPlans[k] ? JSON.parse(JSON.stringify(defaultTanyaPlans[k].av)) : [];
+  }
+});
+
 state.goals.forEach(g => {
   if (g.title.includes('Ветеринар')) g.title = '🐈 Ветеринар для Масика';
 });
@@ -237,6 +310,44 @@ state.goals.forEach(g => {
 function save() { localStorage.setItem('budgetAppState', JSON.stringify(state)); }
 function fmt(num) { return Number(num).toLocaleString('ru-RU') + ' ₽'; }
 
+function recalcAllTotals() {
+  const m = state.months[state.currentMonth];
+  const zpInc = Number(m.income.sofia_zp) + Number(m.income.tanya_zp) + Number(m.income.passive);
+  const avInc = Number(m.income.sofia_av) + Number(m.income.tanya_av);
+
+  document.getElementById('totalMonthIncome').innerText = 'Всего за месяц: ' + fmt(zpInc + avInc);
+  document.getElementById('zpIncomeBadge').innerText = fmt(zpInc);
+  document.getElementById('avIncomeBadge').innerText = fmt(avInc);
+
+  const zpExp = m.zp.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const zpRemain = zpInc - zpExp;
+  const zpHalf = Math.floor(zpRemain / 2);
+
+  document.getElementById('zpTotalExp').innerText = fmt(zpExp);
+  document.getElementById('zpRemain').innerText = fmt(zpRemain);
+  document.getElementById('zpTanya').innerText = fmt(zpHalf);
+  document.getElementById('zpSofia').innerText = fmt(zpHalf);
+
+  const avExp = m.av.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const avRemain = avInc - avExp;
+  const avHalf = Math.floor(avRemain / 2);
+
+  document.getElementById('avTotalExp').innerText = fmt(avExp);
+  document.getElementById('avRemain').innerText = fmt(avRemain);
+  document.getElementById('avTanya').innerText = fmt(avHalf);
+  document.getElementById('avSofia').innerText = fmt(avHalf);
+
+  const tZpExp = (m.tanyaZp || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const tAvExp = (m.tanyaAv || []).reduce((sum, item) => sum + Number(item.amount || 0), 0);
+  const tZpFinal = zpHalf - tZpExp;
+  const tAvFinal = avHalf - tAvExp;
+
+  document.getElementById('tanyaZpStart').innerText = fmt(zpHalf);
+  document.getElementById('tanyaAvStart').innerText = fmt(avHalf);
+  document.getElementById('tanyaZpFinal').innerText = fmt(tZpFinal);
+  document.getElementById('tanyaAvFinal').innerText = fmt(tAvFinal);
+  document.getElementById('tanyaTotalFreeBadge').innerText = 'Свободно себе за месяц: ' + fmt(tZpFinal + tAvFinal);
+}
 function render() {
   const pct = Math.min(100, Math.round((state.splitCurrent / state.splitTarget) * 100));
   document.getElementById('splitCurrentText').innerText = fmt(state.splitCurrent);
@@ -266,14 +377,11 @@ function render() {
   document.getElementById('inc_sofia_av').value = m.income.sofia_av;
   document.getElementById('inc_tanya_av').value = m.income.tanya_av;
 
-  const zpInc = Number(m.income.sofia_zp) + Number(m.income.tanya_zp) + Number(m.income.passive);
-  const avInc = Number(m.income.sofia_av) + Number(m.income.tanya_av);
-  document.getElementById('totalMonthIncome').innerText = 'Всего за месяц: ' + fmt(zpInc + avInc);
-  document.getElementById('zpIncomeBadge').innerText = fmt(zpInc);
-  document.getElementById('avIncomeBadge').innerText = fmt(avInc);
-
-  renderExpenseBlock('zp', zpInc);
-  renderExpenseBlock('av', avInc);
+  renderExpenseBlock('zp');
+  renderExpenseBlock('av');
+  renderTanyaBlock('zp');
+  renderTanyaBlock('av');
+  recalcAllTotals();
 
   const goalsEl = document.getElementById('goalsGrid');
   goalsEl.innerHTML = '';
@@ -307,13 +415,11 @@ function render() {
   document.getElementById('tipText').innerText = tips[tipIndex];
 }
 
-function renderExpenseBlock(type, incomeTotal) {
+function renderExpenseBlock(type) {
   const listEl = document.getElementById(type + 'ExpensesList');
   const items = state.months[state.currentMonth][type];
   listEl.innerHTML = '';
-  let expSum = 0;
   items.forEach((item, idx) => {
-    expSum += Number(item.amount || 0);
     const row = document.createElement('div');
     row.className = 'expense-row' + (item.done ? ' done' : '');
     row.innerHTML = `
@@ -323,68 +429,47 @@ function renderExpenseBlock(type, incomeTotal) {
       <button class="btn-del" onclick="deleteExpense('${type}', ${idx})">✕</button>`;
     listEl.appendChild(row);
   });
-  const remain = incomeTotal - expSum;
-  const half = Math.floor(remain / 2);
-  document.getElementById(type + 'TotalExp').innerText = fmt(expSum);
-  document.getElementById(type + 'Remain').innerText = fmt(remain);
-  document.getElementById(type + 'Tanya').innerText = fmt(half);
-  document.getElementById(type + 'Sofia').innerText = fmt(half);
 }
 
-function toggleExpenseDone(type, idx) {
-  state.months[state.currentMonth][type][idx].done = !state.months[state.currentMonth][type][idx].done;
-  save();
-  render();
+function renderTanyaBlock(type) {
+  const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv';
+  const listEl = document.getElementById(key + 'List');
+  const items = state.months[state.currentMonth][key] || [];
+  listEl.innerHTML = '';
+  items.forEach((item, idx) => {
+    const row = document.createElement('div');
+    row.className = 'expense-row' + (item.done ? ' done' : '');
+    row.innerHTML = `
+      <button class="btn-check" onclick="toggleTanyaDone('${type}', ${idx})" title="Отметить как выполненное">${item.done ? '✅' : '⬜'}</button>
+      <input type="text" value="${item.name}" onchange="updateTanyaExp('${type}', ${idx}, 'name', this.value)">
+      <input type="number" value="${item.amount}" oninput="updateTanyaExp('${type}', ${idx}, 'amount', this.value)">
+      <button class="btn-del" onclick="deleteTanyaExp('${type}', ${idx})">✕</button>`;
+    listEl.appendChild(row);
+  });
 }
-
-function updateIncome(field, val) { state.months[state.currentMonth].income[field] = Number(val); save(); render(); }
-function updateExpense(type, idx, field, val) {
-  state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val;
-  save();
-  if (field === 'amount') {
-    const m = state.months[state.currentMonth];
-    const inc = type === 'zp'
-      ? Number(m.income.sofia_zp) + Number(m.income.tanya_zp) + Number(m.income.passive)
-      : Number(m.income.sofia_av) + Number(m.income.tanya_av);
-    const expSum = m[type].reduce((sum, item) => sum + Number(item.amount || 0), 0);
-    const remain = inc - expSum;
-    const half = Math.floor(remain / 2);
-    document.getElementById(type + 'TotalExp').innerText = fmt(expSum);
-    document.getElementById(type + 'Remain').innerText = fmt(remain);
-    document.getElementById(type + 'Tanya').innerText = fmt(half);
-    document.getElementById(type + 'Sofia').innerText = fmt(half);
-  }
-}
-
+function toggleExpenseDone(type, idx) { state.months[state.currentMonth][type][idx].done = !state.months[state.currentMonth][type][idx].done; save(); render(); }
+function updateIncome(field, val) { state.months[state.currentMonth].income[field] = Number(val); save(); recalcAllTotals(); }
+function updateExpense(type, idx, field, val) { state.months[state.currentMonth][type][idx][field] = field === 'amount' ? Number(val) : val; save(); if (field === 'amount') recalcAllTotals(); }
 function addExpense(type) { state.months[state.currentMonth][type].push({ name: 'Новый расход', amount: 0, done: false }); save(); render(); }
 function deleteExpense(type, idx) { state.months[state.currentMonth][type].splice(idx, 1); save(); render(); }
 
+function toggleTanyaDone(type, idx) { const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv'; state.months[state.currentMonth][key][idx].done = !state.months[state.currentMonth][key][idx].done; save(); render(); }
+function updateTanyaExp(type, idx, field, val) { const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv'; state.months[state.currentMonth][key][idx][field] = field === 'amount' ? Number(val) : val; save(); if (field === 'amount') recalcAllTotals(); }
+function addTanyaExp(type) { const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv'; state.months[state.currentMonth][key].push({ name: 'Вклад / трата', amount: 0, done: false }); save(); render(); }
+function deleteTanyaExp(type, idx) { const key = type === 'zp' ? 'tanyaZp' : 'tanyaAv'; state.months[state.currentMonth][key].splice(idx, 1); save(); render(); }
 
 function checkGoalComplete(idx) {
   const g = state.goals[idx];
   if (g && g.current >= g.target) {
     render();
-    setTimeout(() => {
-      state.goals.splice(idx, 1);
-      save();
-      render();
-    }, 3000);
-  } else {
-    save();
-    render();
-  }
+    setTimeout(() => { state.goals.splice(idx, 1); save(); render(); }, 3000);
+  } else { save(); render(); }
 }
 
 function addSplit(amount) { state.splitCurrent += amount; save(); render(); }
-function editSplit() {
-  const val = prompt('Введите текущую сумму в копилке «Наш сплит»:', state.splitCurrent);
-  if (val !== null && !isNaN(val)) { state.splitCurrent = Number(val); save(); render(); }
-}
+function editSplit() { const val = prompt('Введите текущую сумму в копилке «Наш сплит»:', state.splitCurrent); if (val !== null && !isNaN(val)) { state.splitCurrent = Number(val); save(); render(); } }
 function addGoalAmount(idx, amount) { state.goals[idx].current += amount; checkGoalComplete(idx); }
-function editGoalAmount(idx) {
-  const val = prompt(`Сколько уже накоплено на «${state.goals[idx].title}»?`, state.goals[idx].current);
-  if (val !== null && !isNaN(val)) { state.goals[idx].current = Number(val); checkGoalComplete(idx); }
-}
+function editGoalAmount(idx) { const val = prompt(`Сколько уже накоплено на «${state.goals[idx].title}»?`, state.goals[idx].current); if (val !== null && !isNaN(val)) { state.goals[idx].current = Number(val); checkGoalComplete(idx); } }
 function deleteGoal(idx) { if (confirm('Удалить эту цель?')) { state.goals.splice(idx, 1); save(); render(); } }
 function addGoal() {
   const title = prompt('Название новой цели:'); if (!title) return;
@@ -397,7 +482,10 @@ function addNewMonth() {
   const name = prompt('Название нового месяца (например, Март):'); if (!name) return;
   const id = 'm_' + Date.now();
   const template = JSON.parse(JSON.stringify(state.months.feb));
-  template.name = name; state.months[id] = template; state.currentMonth = id; save(); render();
+  template.name = name;
+  template.tanyaZp = [{ name: 'Личная подушка безопасности', amount: 3000, done: false }, { name: 'Бассейн (1 месяц)', amount: 3800, done: false }];
+  template.tanyaAv = [{ name: 'Личная подушка безопасности', amount: 3000, done: false }];
+  state.months[id] = template; state.currentMonth = id; save(); render();
 }
 function nextTip() { tipIndex = (tipIndex + 1) % tips.length; document.getElementById('tipText').innerText = tips[tipIndex]; }
 function exportData() {
@@ -411,10 +499,15 @@ function importData(event) {
   reader.onload = function(e) { try { state = JSON.parse(e.target.result); save(); render(); alert('База загружена!'); } catch (err) { alert('Ошибка чтения файла'); } };
   reader.readAsText(file);
 }
-function resetDemo() { if (confirm('Вернуть таблицы и цели к исходному виду?')) { state = JSON.parse(JSON.stringify(defaultData)); save(); render(); } }
+function resetDemo() {
+  if (confirm('Вернуть таблицы и цели к исходному виду?')) {
+    localStorage.removeItem('budgetAppState');
+    location.reload();
+  }
+}
 
 render();
-  (function makeIcon() {
+(function makeIcon() {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
   const ctx = c.getContext('2d');
@@ -426,9 +519,9 @@ render();
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.fillText('💸', 64, 68);
-  document.getElementById('favicon').href = c.toDataURL('image/png');
+  const fav = document.getElementById('favicon');
+  if (fav) fav.href = c.toDataURL('image/png');
 })();
-
 </script>
 </body>
 </html>
